@@ -1,11 +1,6 @@
 # proof-html
 
-proof-html is a [GitHub Action](https://github.com/features/actions) to
-validate HTML using the [Nu HTML
-Validator](https://github.com/validator/validator) through
-[html5validator](https://github.com/svenkreiss/html5validator), and check
-links, images, and more using
-[HTMLProofer](https://github.com/gjtorikian/html-proofer).
+proof-html is a [GitHub Action](https://github.com/features/actions) to validate HTML and CSS using the [Nu HTML Validator](https://github.com/validator/validator) and check links, images, and more using [HTMLProofer](https://github.com/gjtorikian/html-proofer).
 
 ## Usage
 
@@ -21,16 +16,19 @@ See below for a [full example](#full-example).
 
 | Name | Description | Default |
 | --- | --- | --- |
-| `directory` | The directory to scan | **(required)** |
+| `directory` | The directory to scan | (required) |
+| `check_html` | Validate HTML | true |
+| `check_css` | Validate CSS | true |
+| `validator_ignore` | Regex of HTML/CSS validator errors to ignore | (empty) |
 | `check_external_hash` | Check whether external anchors exist | true |
 | `check_favicon` | Check whether favicons are valid | true |
-| `check_html` | Validate HTML | true |
 | `check_opengraph` | Check images and URLs in Open Graph metadata | true |
 | `ignore_empty_alt` | Allow images with empty alt tags | false |
 | `ignore_missing_alt` | Allow images with missing alt tags | false |
 | `allow_missing_href` | Allow anchors with missing href tags | false |
 | `enforce_https` | Require that links use HTTPS | true |
 | `swap_urls` | JSON-encoded map of URL rewrite rules | (empty) |
+| `disable_external` | Disables the external link checker | false |
 | `ignore_url` | Newline-separated list of URLs to ignore | (empty) |
 | `ignore_url_re` | Newline-separated list of URL regexes to ignore | (empty) |
 | `connect_timeout` | HTTP connection timeout | 30 |
@@ -41,6 +39,29 @@ See below for a [full example](#full-example).
 
 Most of the options correspond directly to [configuration options for
 HTMLProofer](https://github.com/gjtorikian/html-proofer#configuration).
+
+**validator_ignore**
+
+`validator_ignore` is a _regex pattern_ of HTML/CSS validation errors to
+ignore, corresponding to the [`--filterpattern`
+option](https://github.com/validator/validator?tab=readme-ov-file#--filterpattern-regexp)
+of the Nu validator.
+
+For example, you might see the following errors:
+
+```
+"file:/build/index.html":0.1-0.6: error: Start tag seen without seeing a doctype first. Expected “<!DOCTYPE html>”.
+"file:/build/index.html":1.9-1.15: error: Element “head” is missing a required instance of child element “title”.
+"file:/build/style.css":2.8-2.8: error: CSS: “foo”: Property “foo” doesn't exist.
+```
+
+If you wanted to ignore the first error, and you wanted to ignore all
+non-existent properties in CSS, you could set the `validator_ignore` argument
+to:
+
+```
+Start tag seen without seeing a doctype first.*|CSS: “.*”: Property “.*” doesn't exist.
+```
 
 **tokens**
 
@@ -68,7 +89,16 @@ useful to strip a base path for an internal domain. For example:
 
 ```yaml
 swap_urls: |
-  {"^https://example.com/": "/"}
+  {"^https:\\/\\/example\\.com\\/": "/"}
+```
+
+You can also use capture groups and back-references here. For example, to
+ignore checking hashes for GitHub URLs (like
+`https://github.com/anishathalye/proof-html#options`), you can use:
+
+```yaml
+swap_urls: |
+  {"^(https:\\/\\/github\\.com\\/.*)#.*$": "\\1"}
 ```
 
 ## Full Example

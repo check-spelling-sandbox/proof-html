@@ -8,14 +8,14 @@ jobs:
     environment: main
     steps:
       - name: Check out code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v6
       - name: Log in to Docker Hub
         run: echo $DOCKER_TOKEN | docker login --username=anishathalye --password-stdin
         env:
           DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
       - name: Compute tag
         id: tag
-        run: echo ::set-output name=TAG ::anishathalye/proof-html:${GITHUB_REF#refs/tags/v}
+        run: echo "TAG=anishathalye/proof-html:${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
       - name: Build image
         run: docker build . -t ${{ steps.tag.outputs.TAG }}
       - name: Publish image
